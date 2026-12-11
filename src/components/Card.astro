@@ -5,7 +5,7 @@ const {title, img, artist, href, rank = 1 } = Astro.props;
 <li class="link-card">
   <a href=`${href}` target="_blank">
     <div class="img">
-      <img src=`${img}` alt=`${title}` />
+      <img src=`${img}` alt=`${title}` referrerpolicy="no-referrer" />
     </div>
     <p class="rank">{rank}位</p>
     <div class="body">
