@@ -2,8 +2,9 @@
 import { durationOf, type Ranking } from '../lib/rankings';
 import { formatTime } from '../lib/formatTime';
 
-const { ranking } = Astro.props as {
+const { ranking, showDuration = true } = Astro.props as {
   ranking: Ranking;
+  showDuration?: boolean;
 };
 
 const tileCount = ranking.items.length >= 4 ? 4 : 1;
@@ -11,8 +12,12 @@ const tiles = ranking.items.slice(0, tileCount);
 ---
 
 <div class="c-thumbnail" data-tiles={tileCount}>
-  {tiles.map(({ img }) => <img class="c-thumbnail__image" src={img} alt="" />)}
-  <span class="c-thumbnail__duration">{formatTime(durationOf(ranking))}</span>
+  {tiles.map(({ img }) => <img class="c-thumbnail__image" src={img} alt="" referrerpolicy="no-referrer" />)}
+  <p class="c-thumbnail__caption" aria-hidden="true">
+    <span class="c-thumbnail__label">人気曲ランキング</span>
+    <span class="c-thumbnail__year">{ranking.id}</span>
+  </p>
+  {showDuration && <span class="c-thumbnail__duration">{formatTime(durationOf(ranking))}</span>}
 </div>
 
 <style>
@@ -22,9 +27,10 @@ const tiles = ranking.items.slice(0, tileCount);
     grid-template-rows: repeat(2, minmax(0, 1fr));
     grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: hidden;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: var(--_thumbnail-aspect-ratio, 16 / 9);
     background-color: rgb(40 40 40);
-    border-radius: 0.5rem;
+    border-radius: var(--_thumbnail-radius, 0.5rem);
+    container: --thumbnail / inline-size;
   }
 
   .c-thumbnail[data-tiles="1"] {
@@ -37,6 +43,32 @@ const tiles = ranking.items.slice(0, tileCount);
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+  }
+
+  .c-thumbnail__caption {
+    position: absolute;
+    inset: 0;
+    display: block grid;
+    place-content: var(--_thumbnail-caption-align, center) center;
+    padding-block-start: var(--_thumbnail-caption-offset, 0);
+    margin: 0;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    background-color: rgb(0 0 0 / 0.45);
+    paint-order: stroke fill;
+  }
+
+  .c-thumbnail__label {
+    font-size: calc(6cqi * var(--_thumbnail-caption-scale, 1));
+    color: rgb(255 255 255);
+    -webkit-text-stroke: 0.2em rgb(0 0 0);
+  }
+
+  .c-thumbnail__year {
+    font-size: calc(18cqi * var(--_thumbnail-caption-scale, 1));
+    color: rgb(255 220 0);
+    -webkit-text-stroke: 0.12em rgb(200 0 0);
   }
 
   .c-thumbnail__duration {

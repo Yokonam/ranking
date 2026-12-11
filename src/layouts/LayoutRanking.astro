@@ -2,10 +2,8 @@
 import Layout from './Layout.astro';
 import Card from '../components/Card.astro';
 import Thumbnail from '../components/Thumbnail.astro';
-import { durationOf, rankings, type Ranking } from '../lib/rankings';
+import { durationOf, rankings, slideSecondsOf, type Ranking } from '../lib/rankings';
 import { formatTime } from '../lib/formatTime';
-
-const END_SCREEN_SECONDS = 20;
 
 const { ranking } = Astro.props as {
   ranking: Ranking;
@@ -13,20 +11,31 @@ const { ranking } = Astro.props as {
 
 const { title, items } = ranking;
 const duration = durationOf(ranking);
-const endScreenAt = Math.max(0, duration - END_SCREEN_SECONDS);
+const endScreenAt = slideSecondsOf(ranking);
 const others = rankings.filter(({ id }) => id !== ranking.id);
 ---
 
 <Layout title={title}>
-  <main class="p-ranking" data-js="player" data-state="idle" style={`--_duration: ${duration}s;`}>
-    <h1 class="p-ranking__title">{title}</h1>
+  <main
+    class="p-ranking"
+    data-js="player"
+    data-state="idle"
+    style={`--_duration: ${duration}s; --_slide-ratio: ${duration / endScreenAt};`}
+  >
+    <p class="p-ranking__backdrop-title" aria-hidden="true">{title}</p>
 
-    <button class="p-ranking__start" type="button" data-js="player-start">
-      <svg class="p-ranking__start-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M8 5v14l11-7z" />
-      </svg>
-      <span class="p-ranking__start-label">結果を見る<small>🔊 音が出ます</small></span>
-    </button>
+    <div class="p-ranking__poster">
+      <div class="p-ranking__poster-image">
+        <Thumbnail ranking={ranking} showDuration={false} />
+      </div>
+      <h1 class="p-ranking__title">{title}</h1>
+      <button class="p-ranking__start" type="button" aria-label="再生（音が出ます）" data-js="player-start">
+        <svg class="p-ranking__start-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span class="p-ranking__start-note" aria-hidden="true">🔊 音が出ます</span>
+      </button>
+    </div>
 
     <ul class="p-ranking__list" data-js="player-list">
       {items.map(({ title, artist, img, href }) => (
@@ -124,11 +133,11 @@ const others = rankings.filter(({ id }) => id !== ranking.id);
   }
 
   .p-ranking:not([data-state="idle"]) {
-    --_start-display: none;
+    --_poster-display: none;
     --_bar-display: block;
   }
 
-  .p-ranking__title {
+  .p-ranking__backdrop-title {
     margin: 0;
     font-size: clamp(1.75rem, 1rem + 4svi, 6rem);
     font-weight: 700;
@@ -136,56 +145,89 @@ const others = rankings.filter(({ id }) => id !== ranking.id);
     word-break: auto-phrase;
   }
 
-  .p-ranking__start {
-    display: var(--_start-display, block flex);
-    flex-direction: column;
-    gap: 0.75rem;
-    align-items: center;
-    justify-self: center;
-    padding: 0;
-    font-size: clamp(1rem, 0.8rem + 1svi, 1.75rem);
-    font-weight: 900;
+  .p-ranking__poster {
+    --_thumbnail-aspect-ratio: auto;
+    --_thumbnail-radius: 0;
+    --_thumbnail-caption-align: start;
+    --_thumbnail-caption-offset: 4.5rem;
+    --_thumbnail-caption-scale: 0.75;
+
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    display: var(--_poster-display, block grid);
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "poster";
+  }
+
+  .p-ranking__poster-image {
+    display: block grid;
+  }
+
+  .p-ranking__poster > * {
+    grid-area: poster;
+  }
+
+  .p-ranking__title {
+    position: relative;
+    align-self: start;
+    padding: 1rem 1.25rem 3rem;
+    margin: 0;
+    font-size: clamp(1rem, 0.9rem + 0.5svi, 1.5rem);
+    font-weight: 700;
     line-height: 1.4;
+    text-align: start;
+    background-image: linear-gradient(rgb(0 0 0 / 0.7), rgb(0 0 0 / 0));
+  }
+
+  .p-ranking__start {
+    position: relative;
+    place-self: center;
+    padding: 0;
     color: inherit;
     cursor: pointer;
     background: none;
     border: 0;
   }
 
+  @media (any-hover: hover) {
+    .p-ranking__start:hover {
+      --_start-bg: rgb(255 0 0);
+    }
+  }
+
+  .p-ranking__start:focus-visible {
+    --_start-bg: rgb(255 0 0);
+  }
+
   .p-ranking__start-icon {
+    display: block;
     inline-size: clamp(4.5rem, 3.5rem + 4svi, 7rem);
     aspect-ratio: 1;
     padding: 1.25rem;
     fill: currentcolor;
-    background-color: rgb(0 0 0 / 0.6);
+    background-color: var(--_start-bg, rgb(0 0 0 / 0.6));
     border: 2px solid rgb(255 255 255 / 0.8);
     border-radius: 50%;
     transition: background-color 0.2s;
   }
 
-  @media (any-hover: hover) {
-    .p-ranking__start:hover .p-ranking__start-icon {
-      background-color: rgb(255 0 0);
-    }
-  }
-
-  .p-ranking__start:focus-visible .p-ranking__start-icon {
-    background-color: rgb(255 0 0);
-  }
-
-  .p-ranking__start-label {
-    display: block flex;
-    flex-direction: column;
-  }
-
-  .p-ranking__start-label small {
-    font-size: 0.7em;
+  .p-ranking__start-note {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    inline-size: max-content;
+    margin-block-start: 0.75rem;
+    font-size: clamp(0.875rem, 0.8rem + 0.4svi, 1.125rem);
+    font-weight: 700;
+    translate: -50% 0;
   }
 
   .p-ranking__list {
     position: fixed;
     inset-block: 0;
-    inset-inline-end: 0;
+    inset-inline-start: 0;
     z-index: 1;
     display: block flex;
     padding: 0;
@@ -195,13 +237,14 @@ const others = rankings.filter(({ id }) => id !== ranking.id);
     animation-play-state: var(--_list-play-state, paused);
   }
 
+  /* 1 周の時間には終了画面の時間も含むので、カードが流れ終わったあとも同じ速さで画面の外を進め続ける */
   @keyframes slide {
     0% {
-      transform: translateX(100%);
+      transform: translateX(100svi);
     }
 
     100% {
-      transform: translateX(-100%);
+      transform: translateX(calc(100svi - (100svi + 100%) * var(--_slide-ratio)));
     }
   }
 
