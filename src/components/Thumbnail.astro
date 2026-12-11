@@ -14,8 +14,8 @@ const tiles = ranking.items.slice(0, tileCount);
 <div class="c-thumbnail" data-tiles={tileCount}>
   {tiles.map(({ img }) => <img class="c-thumbnail__image" src={img} alt="" referrerpolicy="no-referrer" />)}
   <p class="c-thumbnail__caption" aria-hidden="true">
-    <span class="c-thumbnail__label">人気曲ランキング</span>
-    <span class="c-thumbnail__year">{ranking.id}</span>
+    <span class="c-thumbnail__label" data-text="人気曲ランキング">人気曲ランキング</span>
+    <span class="c-thumbnail__year" data-text={ranking.id}>{ranking.id}</span>
   </p>
   {showDuration && <span class="c-thumbnail__duration">{formatTime(durationOf(ranking))}</span>}
 </div>
@@ -49,26 +49,58 @@ const tiles = ranking.items.slice(0, tileCount);
     position: absolute;
     inset: 0;
     display: block grid;
-    place-content: var(--_thumbnail-caption-align, center) center;
-    padding-block-start: var(--_thumbnail-caption-offset, 0);
+    place-content: center;
     margin: 0;
     font-weight: 900;
     line-height: 1;
     text-align: center;
     background-color: rgb(0 0 0 / 0.45);
-    paint-order: stroke fill;
+  }
+
+  /* 縁取りと影は文字そのもので、グラデーションは同じ文字を重ねた ::after で描く。1 つの要素で両方を描くと、縁取りがグラデーションの内側まで塗りつぶすため */
+  .c-thumbnail__label,
+  .c-thumbnail__year {
+    position: relative;
+    display: block;
+    color: var(--_stroke-color);
+    -webkit-text-stroke: var(--_stroke-width) var(--_stroke-color);
+    text-shadow:
+      0.04em 0.08em 0.02em rgb(0 0 0 / 0.6),
+      0 0 0.3em rgb(0 0 0 / 0.6);
+  }
+
+  .c-thumbnail__label::after,
+  .c-thumbnail__year::after {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    content: attr(data-text);
+    background-image: var(--_fill);
+    background-clip: text;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
   }
 
   .c-thumbnail__label {
-    font-size: calc(6cqi * var(--_thumbnail-caption-scale, 1));
-    color: rgb(255 255 255);
-    -webkit-text-stroke: 0.2em rgb(0 0 0);
+    --_stroke-color: rgb(20 20 20);
+    --_stroke-width: 0.18em;
+    --_fill: linear-gradient(rgb(255 255 255) 40%, rgb(185 195 210));
+
+    font-size: 6cqi;
   }
 
   .c-thumbnail__year {
-    font-size: calc(18cqi * var(--_thumbnail-caption-scale, 1));
-    color: rgb(255 220 0);
-    -webkit-text-stroke: 0.12em rgb(200 0 0);
+    --_stroke-color: rgb(110 35 0);
+    --_stroke-width: 0.12em;
+    --_fill: linear-gradient(
+      rgb(255 250 215) 0%,
+      rgb(255 215 80) 35%,
+      rgb(195 135 15) 55%,
+      rgb(255 225 110) 75%,
+      rgb(255 245 195) 100%
+    );
+
+    font-size: 18cqi;
   }
 
   .c-thumbnail__duration {
