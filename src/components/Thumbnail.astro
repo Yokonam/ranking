@@ -1,0 +1,55 @@
+---
+import { durationOf, type Ranking } from '../lib/rankings';
+import { formatTime } from '../lib/formatTime';
+
+const { ranking } = Astro.props as {
+  ranking: Ranking;
+};
+
+const tileCount = ranking.items.length >= 4 ? 4 : 1;
+const tiles = ranking.items.slice(0, tileCount);
+---
+
+<div class="c-thumbnail" data-tiles={tileCount}>
+  {tiles.map(({ img }) => <img class="c-thumbnail__image" src={img} alt="" />)}
+  <span class="c-thumbnail__duration">{formatTime(durationOf(ranking))}</span>
+</div>
+
+<style>
+  .c-thumbnail {
+    position: relative;
+    display: block grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background-color: rgb(40 40 40);
+    border-radius: 0.5rem;
+  }
+
+  .c-thumbnail[data-tiles="1"] {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c-thumbnail__image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .c-thumbnail__duration {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    padding: 0.125em 0.375em;
+    margin: 3%;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: rgb(255 255 255);
+    background-color: rgb(0 0 0 / 0.8);
+    border-radius: 0.25rem;
+  }
+</style>
