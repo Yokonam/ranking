@@ -54,50 +54,67 @@ const tiles = ranking.items.slice(0, tileCount);
     font-weight: 900;
     line-height: 1;
     text-align: center;
-    background-color: rgb(0 0 0 / 0.45);
+    background-color: rgb(0 0 0 / 0.2);
   }
 
-  /* 縁取りと影は文字そのもので、グラデーションは同じ文字を重ねた ::after で描く。1 つの要素で両方を描くと、縁取りがグラデーションの内側まで塗りつぶすため */
+  /* 外側の縁取りと影は文字そのもの、内側の縁取りは ::before、グラデーションは ::after に分けて重ねる。1 つの要素で描くと、縁取りがグラデーションの内側まで塗りつぶすため */
   .c-thumbnail__label,
   .c-thumbnail__year {
     position: relative;
     display: block;
-    color: var(--_stroke-color);
-    -webkit-text-stroke: var(--_stroke-width) var(--_stroke-color);
+    color: var(--_outer-color);
+    -webkit-text-stroke: var(--_outer-width) var(--_outer-color);
     text-shadow:
-      0.04em 0.08em 0.02em rgb(0 0 0 / 0.6),
-      0 0 0.3em rgb(0 0 0 / 0.6);
+      0.06em 0.09em 0 rgb(0 0 0),
+      0.06em 0.09em 0.15em rgb(0 0 0 / 0.6);
   }
 
+  .c-thumbnail__label::before,
+  .c-thumbnail__year::before,
   .c-thumbnail__label::after,
   .c-thumbnail__year::after {
     position: absolute;
     inset: 0;
-    color: transparent;
     content: attr(data-text);
-    background-image: var(--_fill);
-    background-clip: text;
-    -webkit-text-stroke: 0;
     text-shadow: none;
   }
 
+  .c-thumbnail__label::before,
+  .c-thumbnail__year::before {
+    color: var(--_inner-color);
+    -webkit-text-stroke: var(--_inner-width) var(--_inner-color);
+  }
+
+  .c-thumbnail__label::after,
+  .c-thumbnail__year::after {
+    color: transparent;
+    background-image: var(--_fill);
+    background-clip: text;
+    -webkit-text-stroke: 0;
+  }
+
   .c-thumbnail__label {
-    --_stroke-color: rgb(20 20 20);
-    --_stroke-width: 0.18em;
-    --_fill: linear-gradient(rgb(255 255 255) 40%, rgb(185 195 210));
+    --_outer-color: rgb(0 0 0);
+    --_outer-width: 0.36em;
+    --_inner-color: rgb(255 255 255);
+    --_inner-width: 0.2em;
+    --_fill: linear-gradient(rgb(255 110 110) 0%, rgb(255 30 30) 45%, rgb(190 0 0) 100%);
 
     font-size: 6cqi;
   }
 
   .c-thumbnail__year {
-    --_stroke-color: rgb(110 35 0);
-    --_stroke-width: 0.12em;
+    --_outer-color: rgb(0 0 0);
+    --_outer-width: 0.26em;
+    --_inner-color: rgb(230 0 0);
+    --_inner-width: 0.14em;
     --_fill: linear-gradient(
-      rgb(255 250 215) 0%,
-      rgb(255 215 80) 35%,
-      rgb(195 135 15) 55%,
-      rgb(255 225 110) 75%,
-      rgb(255 245 195) 100%
+      rgb(255 255 235) 0%,
+      rgb(255 240 0) 28%,
+      rgb(255 190 0) 48%,
+      rgb(255 250 150) 52%,
+      rgb(255 215 0) 75%,
+      rgb(255 150 0) 100%
     );
 
     font-size: 18cqi;
