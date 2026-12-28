@@ -40,5 +40,5 @@
 }
 ```
 
-3. `npm run build` のあとに `npm run thumbnails` を実行し、リンクを共有したときに出る画像（`public/assets/img/{ページのID}/thumb_01.jpg`）を作ります。Mac と Google Chrome が必要です。全部の年の画像を作り直します。
+3. `npm run build` のあとに `npm run thumbnails` を実行し、リンクを共有したときに出る画像（`public/assets/img/{ページのID}/thumb_01.jpg`）を作ります。Mac と Google Chrome が必要です。全部の年の画像と、トップページ用の総集編の画像（`public/assets/img/top/thumb_01.jpg`）を作り直します。
 4. もう一度 `npm run build` を実行し、`.vercel/output` に画像を入れます。
