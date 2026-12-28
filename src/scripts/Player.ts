@@ -23,13 +23,17 @@ export class Player {
     const replay = pick<HTMLButtonElement>(root, 'player-replay');
     const bgm = pick<HTMLAudioElement>(root, 'player-bgm');
 
-    const [animation] = list.getAnimations();
-    if (!animation) return;
-
     const duration = Number(seek.max) * 1000;
     const endScreenAt = Number(endScreen.dataset.at) * 1000;
     const isPlaying = () => root.dataset.state === 'playing';
-    const position = () => Number(animation.currentTime ?? 0) % duration;
+    // Safari は外部 CSS の読み込みを待たずに module スクリプトを実行し、その時点の getAnimations() は空になるため、使うたびに取得する
+    const getAnimation = () => list.getAnimations().at(0);
+    const position = () => Number(getAnimation()?.currentTime ?? 0) % duration;
+    const moveTo = (time: number) => {
+      const animation = getAnimation();
+      if (animation) animation.currentTime = time;
+      render();
+    };
 
     const render = () => {
       const time = position();
@@ -78,13 +82,11 @@ export class Player {
     });
 
     seek.addEventListener('input', () => {
-      animation.currentTime = Number(seek.value) * 1000;
-      render();
+      moveTo(Number(seek.value) * 1000);
     });
 
     replay.addEventListener('click', () => {
-      animation.currentTime = 0;
-      render();
+      moveTo(0);
       if (!isPlaying()) play();
     });
 
