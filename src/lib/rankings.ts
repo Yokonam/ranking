@@ -31,3 +31,5 @@ export const slideSecondsOf = (ranking: Ranking): number =>
 
 export const durationOf = (ranking: Ranking): number =>
   slideSecondsOf(ranking) + END_SCREEN_SECONDS;
+
+export const thumbnailPathOf = ({ id }: Ranking): string => `/assets/img/${id}/thumb_01.jpg`;

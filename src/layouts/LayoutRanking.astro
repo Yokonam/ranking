@@ -2,7 +2,7 @@
 import Layout from './Layout.astro';
 import Card from '../components/Card.astro';
 import Thumbnail from '../components/Thumbnail.astro';
-import { durationOf, rankings, slideSecondsOf, type Ranking } from '../lib/rankings';
+import { durationOf, rankings, slideSecondsOf, thumbnailPathOf, type Ranking } from '../lib/rankings';
 import { formatTime } from '../lib/formatTime';
 
 const { ranking } = Astro.props as {
@@ -10,12 +10,13 @@ const { ranking } = Astro.props as {
 };
 
 const { title, items } = ranking;
+const description = `${ranking.id}年の「本日のおすすめ曲」人気投票で選ばれた${items.length}曲`;
 const duration = durationOf(ranking);
 const endScreenAt = slideSecondsOf(ranking);
 const others = rankings.filter(({ id }) => id !== ranking.id);
 ---
 
-<Layout title={title}>
+<Layout title={title} description={description} image={thumbnailPathOf(ranking)}>
   <main
     class="p-ranking"
     data-js="player"

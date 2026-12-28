@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Thumbnail from '../components/Thumbnail.astro';
-import { CHANNEL_NAME, PLAYLIST_TITLE, rankings, type Ranking } from '../lib/rankings';
+import { CHANNEL_NAME, PLAYLIST_TITLE, rankings, thumbnailPathOf, type Ranking } from '../lib/rankings';
+
+const description = '「本日のおすすめ曲」の人気投票で選ばれた曲を、年ごとにまとめています';
 
 const currentYear = new Date().getFullYear();
 
@@ -14,7 +16,7 @@ const searchTextOf = ({ title, items }: Ranking): string =>
   [title, ...items.flatMap((item) => [item.title, item.artist])].join('\n');
 ---
 
-<Layout title={PLAYLIST_TITLE}>
+<Layout title={PLAYLIST_TITLE} description={description} image={thumbnailPathOf(rankings[0])}>
   <header class="p-home-header">
     <a class="p-home-header__logo" href="/">{CHANNEL_NAME}</a>
     <form class="p-home-header__search" role="search" data-js="search">
